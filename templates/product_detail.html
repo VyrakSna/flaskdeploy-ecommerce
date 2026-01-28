@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} - E-Commerce Store{% endblock %}
+
+{% block content %}
+<div class="container">
+  <a class="muted" href="/products">&larr; Back to products</a>
+
+  <div class="card" style="margin-top: 10px;">
+    <div class="muted">{{ product.category.name if product.category else '' }}</div>
+    <h1 style="margin: 8px 0 10px;">{{ product.name }}</h1>
+    <p class="muted">{{ product.description }}</p>
+    <div style="margin-top: 12px;">
+      <strong style="font-size: 20px;">${{ '%.2f'|format(product.price) }}</strong>
+      <span class="muted"> · Stock: {{ product.stock }}</span>
+    </div>
+    <div style="margin-top: 14px;" class="row">
+      <button class="btn btn-primary" type="button"
+        onclick='Cart.addToCart({product_id: {{ product.id }}, name: {{ product.name|tojson }}, price: {{ ("%.2f"|format(product.price)) }}, quantity: 1, image_url: {{ (product.image_url or "")|tojson }} }); window.location.href="/cart";'>
+        Add to cart
+      </button>
+      <a class="btn" href="/cart">Go to cart</a>
+      <a class="btn" href="/checkout">Checkout</a>
+    </div>
+  </div>
+
+  <h2 style="margin-top: 18px;">Related</h2>
+  <div class="grid">
+    {% for p in related_products %}
+      <div class="card">
+        <div class="muted">{{ p.category.name if p.category else '' }}</div>
+        <h3 style="margin: 6px 0 10px;">{{ p.name }}</h3>
+        <div class="row" style="justify-content: space-between; align-items:center;">
+          <div><strong>${{ '%.2f'|format(p.price) }}</strong></div>
+          <a class="btn btn-primary" href="/product/{{ p.id }}">View</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="card">
+        <p class="muted">No related products.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

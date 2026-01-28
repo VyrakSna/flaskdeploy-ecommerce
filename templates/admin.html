@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - E-Commerce Store{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Admin Dashboard</h1>
+
+    <div class="admin-tabs">
+        <button class="tab-btn active" onclick="showTab('categories')">Categories</button>
+        <button class="tab-btn" onclick="showTab('products')">Products</button>
+        <button class="tab-btn" onclick="showTab('orders')">Orders</button>
+    </div>
+
+    <!-- Categories Tab -->
+    <div id="categories-tab" class="tab-content active">
+        <h2>Manage Categories</h2>
+        <button class="btn btn-primary" onclick="showCategoryForm()">Add Category</button>
+
+        <div id="category-form" style="display:none;">
+            <h3 id="category-form-title">Add Category</h3>
+            <form id="category-form-element">
+                <input type="hidden" id="category-id">
+                <div class="form-group">
+                    <label for="category-name">Name</label>
+                    <input type="text" id="category-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="category-description">Description</label>
+                    <textarea id="category-description"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="button" class="btn btn-secondary" onclick="hideCategoryForm()">Cancel</button>
+            </form>
+        </div>
+
+        <div id="categories-list"></div>
+    </div>
+
+    <!-- Products Tab -->
+    <div id="products-tab" class="tab-content">
+        <h2>Manage Products</h2>
+        <button class="btn btn-primary" onclick="showProductForm()">Add Product</button>
+
+        <div id="product-form" style="display:none;">
+            <h3 id="product-form-title">Add Product</h3>
+            <form id="product-form-element">
+                <input type="hidden" id="product-id">
+                <div class="form-group">
+                    <label for="product-name">Name</label>
+                    <input type="text" id="product-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="product-description">Description</label>
+                    <textarea id="product-description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="product-price">Price</label>
+                    <input type="number" step="0.01" id="product-price" required>
+                </div>
+                <div class="form-group">
+                    <label for="product-stock">Stock</label>
+                    <input type="number" id="product-stock" required>
+                </div>
+                <div class="form-group">
+                    <label for="product-image-file">Product image</label>
+                    <input type="file" id="product-image-file" accept="image/*">
+                    <input type="hidden" id="product-image-url">
+                    <small class="muted">Choose a file to upload. If you don’t choose one, the existing image stays.</small>
+                </div>
+                <div class="form-group">
+                    <label for="product-category">Category</label>
+                    <select id="product-category" required></select>
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="button" class="btn btn-secondary" onclick="hideProductForm()">Cancel</button>
+            </form>
+        </div>
+
+        <div id="products-list"></div>
+    </div>
+
+    <!-- Orders Tab -->
+    <div id="orders-tab" class="tab-content">
+        <h2>Manage Orders</h2>
+        <div class="filter-group">
+            <label>Filter by Status:</label>
+            <select id="order-status-filter" onchange="loadOrders()">
+                <option value="">All Orders</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="completed">Completed</option>
+            </select>
+        </div>
+        <div id="orders-list"></div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

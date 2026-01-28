@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Checkout - E-Commerce Store{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1>Checkout</h1>
+  <div class="grid" style="grid-template-columns: 1.2fr .8fr;">
+    <div class="card">
+      <h2 style="margin-top:0;">Shipping</h2>
+      <form id="checkout-form">
+        <label for="ship-name">Full name</label>
+        <input id="ship-name" required />
+
+        <label for="ship-address">Address</label>
+        <input id="ship-address" required />
+
+        <label for="ship-city">City</label>
+        <input id="ship-city" required />
+
+        <label for="ship-postal">Postal code</label>
+        <input id="ship-postal" required />
+
+        <label for="ship-phone">Phone</label>
+        <input id="ship-phone" required />
+
+        <div style="margin-top: 12px;" class="row">
+          <button class="btn btn-primary" type="submit">Place order</button>
+          <a class="btn" href="/cart">Back to cart</a>
+        </div>
+        <p class="muted" style="margin-top:10px;">After placing the order, an admin can approve it in <a href="/admin">Admin → Orders</a>.</p>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">Order summary</h2>
+      <div id="summary"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function money(n) { return '$' + Number(n).toFixed(2); }
+
+  function renderSummary() {
+    const el = document.getElementById('summary');
+    const cart = Cart.readCart();
+    if (!cart.length) {
+      el.innerHTML = '<p class="muted">Your cart is empty.</p><a class="btn btn-primary" href="/products">Browse products</a>';
+      return;
+    }
+    let html = '<ul>';
+    cart.forEach(i => {
+      html += `<li>${i.name} × ${i.quantity} — ${money(Number(i.price) * Number(i.quantity))}</li>`;
+    });
+    html += '</ul>';
+    html += `<div style="margin-top:10px;"><strong>Total: ${money(Cart.cartTotal(cart))}</strong></div>`;
+    el.innerHTML = html;
+  }
+
+  async function placeOrder(e) {
+    e.preventDefault();
+
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/login?redirect=/checkout';
+      return;
+    }
+
+    const cart = Cart.readCart();
+    if (!cart.length) {
+      alert('Your cart is empty');
+      return;
+    }
+
+    const payload = {
+      items: cart.map(i => ({ product_id: i.product_id, quantity: i.quantity })),
+      shipping_name: document.getElementById('ship-name').value,
+      shipping_address: document.getElementById('ship-address').value,
+      shipping_city: document.getElementById('ship-city').value,
+      shipping_postal_code: document.getElementById('ship-postal').value,
+      shipping_phone: document.getElementById('ship-phone').value
+    };
+
+    const response = await authenticatedFetch('/api/orders/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      alert('Error: ' + (data.error || data.msg || data.message || 'Order failed'));
+      return;
+    }
+
+    Cart.clearCart();
+    alert('Order placed! Status: ' + (data.order?.status || 'pending'));
+    window.location.href = '/';
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    renderSummary();
+    document.getElementById('checkout-form').addEventListener('submit', placeOrder);
+  });
+</script>
+{% endblock %}

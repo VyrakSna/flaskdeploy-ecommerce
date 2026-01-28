@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Cart - E-Commerce Store{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1>Cart</h1>
+  <div id="cart-container" class="card"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function money(n) {
+    return '$' + Number(n).toFixed(2);
+  }
+
+  function renderCart() {
+    const el = document.getElementById('cart-container');
+    const cart = Cart.readCart();
+
+    if (!cart.length) {
+      el.innerHTML = '<p class="muted">Your cart is empty.</p><a class="btn btn-primary" href="/products">Browse products</a>';
+      return;
+    }
+
+    let html = '<table><thead><tr><th>Product</th><th>Price</th><th style="width:140px;">Qty</th><th>Subtotal</th><th></th></tr></thead><tbody>';
+    cart.forEach(item => {
+      const subtotal = Number(item.price) * Number(item.quantity);
+      html += `
+        <tr>
+          <td>${item.name}</td>
+          <td>${money(item.price)}</td>
+          <td>
+            <input type="number" min="1" value="${item.quantity}"
+              onchange="Cart.setCartQuantity(${item.product_id}, this.value); renderCart();" />
+          </td>
+          <td>${money(subtotal)}</td>
+          <td><button class="btn btn-danger" type="button" onclick="Cart.removeFromCart(${item.product_id}); renderCart();">Remove</button></td>
+        </tr>
+      `;
+    });
+    html += '</tbody></table>';
+
+    const total = Cart.cartTotal(cart);
+    html += `<div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+      <div><strong>Total: ${money(total)}</strong></div>
+      <div class="row" style="gap:8px;">
+        <button class="btn" type="button" onclick="Cart.clearCart(); renderCart();">Clear cart</button>
+        <a class="btn btn-primary" href="/checkout">Checkout</a>
+      </div>
+    </div>`;
+
+    el.innerHTML = html;
+  }
+
+  document.addEventListener('DOMContentLoaded', renderCart);
+</script>
+{% endblock %}

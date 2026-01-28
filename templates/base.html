@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}E-Commerce Store{% endblock %}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; background: #0b1220; color: #e6eefc; }
+    a { color: #8ab4ff; text-decoration: none; }
+    .nav { display:flex; gap: 14px; align-items:center; padding: 14px 18px; background:#0f1a33; border-bottom:1px solid rgba(255,255,255,.08); }
+    .nav a { padding: 6px 10px; border-radius: 8px; }
+    .nav a:hover { background: rgba(255,255,255,.06); }
+    .container { max-width: 1080px; margin: 0 auto; padding: 18px; }
+    .card { background:#0f1a33; border:1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 14px; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .btn { display:inline-block; padding: 10px 12px; border-radius: 10px; border:1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color:#e6eefc; cursor:pointer; }
+    .btn:hover { background: rgba(255,255,255,.10); }
+    .btn-primary { background:#2b6cff; border-color:#2b6cff; }
+    .btn-primary:hover { background:#1f5ae0; }
+    .btn-danger { background:#d34040; border-color:#d34040; }
+    .btn-danger:hover { background:#bd3535; }
+    .muted { color: rgba(230,238,252,.70); }
+    .row { display:flex; gap: 12px; flex-wrap: wrap; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border:1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color:#e6eefc; }
+    label { display:block; margin: 10px 0 6px; }
+    .auth-container { max-width: 520px; margin: 0 auto; }
+    .admin-tabs { display:flex; gap: 10px; margin: 12px 0; }
+    .tab-btn { padding: 10px 12px; border-radius: 10px; border:1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color:#e6eefc; cursor:pointer; }
+    .tab-btn.active { background:#2b6cff; border-color:#2b6cff; }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+    table { width:100%; border-collapse: collapse; }
+    th, td { text-align:left; padding: 10px; border-bottom:1px solid rgba(255,255,255,.10); }
+    .top-right { margin-left:auto; display:flex; gap: 10px; align-items:center; }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="/"><strong>Store</strong></a>
+    <a href="/products">Products</a>
+    <a href="/cart">Cart</a>
+    <div class="top-right">
+      <a id="admin-link" href="/admin" style="display:none;">Admin</a>
+      <span id="user-greeting" class="muted" style="display:none;">Hi, <span id="nav-username"></span></span>
+      <a id="login-link" href="/login">Login</a>
+      <a id="register-link" href="/register">Register</a>
+      <button id="logout-btn" class="btn" style="display:none;">Logout</button>
+    </div>
+  </div>
+
+  {% block content %}{% endblock %}
+
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

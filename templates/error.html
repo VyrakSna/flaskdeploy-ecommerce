@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Error - E-Commerce Store{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="card">
+    <h1>Something went wrong</h1>
+    <p class="muted">{{ error or 'Unknown error' }}</p>
+    <a class="btn btn-primary" href="/">Go home</a>
+  </div>
+</div>
+{% endblock %}

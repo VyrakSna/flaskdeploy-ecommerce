@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Home - E-Commerce Store{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1>Featured products</h1>
+  {% if error %}
+    <p class="muted">Note: {{ error }}</p>
+  {% endif %}
+
+  <div class="grid">
+    {% for p in products %}
+      <div class="card">
+        <div class="muted">{{ p.category.name if p.category else '' }}</div>
+        <h3 style="margin: 6px 0 10px;">{{ p.name }}</h3>
+        <div class="row" style="justify-content: space-between; align-items:center;">
+          <div><strong>${{ '%.2f'|format(p.price) }}</strong></div>
+          <div class="row" style="gap: 8px;">
+            <button class="btn" type="button"
+              onclick='Cart.addToCart({product_id: {{ p.id }}, name: {{ p.name|tojson }}, price: {{ ("%.2f"|format(p.price)) }}, quantity: 1, image_url: {{ (p.image_url or "")|tojson }} }); alert("Added to cart");'>
+              Add to cart
+            </button>
+            <a class="btn btn-primary" href="/product/{{ p.id }}">View</a>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="card">
+        <p class="muted">No products yet. Run your seed command to add sample data.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

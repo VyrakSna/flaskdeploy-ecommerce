@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Products - E-Commerce Store{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1>Products</h1>
+
+  <div class="card" style="margin-bottom: 12px;">
+    <form method="get" action="/products" class="row" style="align-items:end;">
+      <div style="flex: 1; min-width: 220px;">
+        <label for="search">Search</label>
+        <input id="search" name="search" value="{{ search_term or '' }}" placeholder="Search products..." />
+      </div>
+      <div style="flex: 1; min-width: 220px;">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="">All</option>
+          {% for c in categories %}
+            <option value="{{ c.id }}" {% if selected_category==c.id %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <button class="btn btn-primary" type="submit">Apply</button>
+      </div>
+    </form>
+  </div>
+
+  {% if error %}
+    <p class="muted">Note: {{ error }}</p>
+  {% endif %}
+
+  <div class="grid">
+    {% for p in products %}
+      <div class="card">
+        <div class="muted">{{ p.category.name if p.category else '' }}</div>
+        <h3 style="margin: 6px 0 10px;">{{ p.name }}</h3>
+        <div class="row" style="justify-content: space-between; align-items:center;">
+          <div><strong>${{ '%.2f'|format(p.price) }}</strong></div>
+          <div class="row" style="gap: 8px;">
+            <button class="btn" type="button"
+              onclick="Cart.addToCart({product_id: {{ p.id }}, name: {{ p.name|tojson }}, price: {{ ("%.2f"|format(p.price)) }}, quantity: 1, image_url: {{ (p.image_url or "")|tojson }} }); alert("Added to cart");">
+              Add to cart
+            </button>
+            <a class="btn btn-primary" href="/product/{{ p.id }}">View</a>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="card">
+        <p class="muted">No products found.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
